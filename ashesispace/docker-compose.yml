@@ -1,0 +1,16 @@
+services:
+  campusspace:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_PATH=/app/data/campusspace.db
+      - SEED_DEMO_DATA=true
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production-min-32-chars}
+    volumes:
+      - campusspace_data:/app/data
+
+volumes:
+  campusspace_data:

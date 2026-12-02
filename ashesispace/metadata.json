@@ -1,5 +1,5 @@
 {
-  "name": "CampusSpace",
+  "name": "AshesiSpace",
   "description": "Find your space. Focus on your work. Discover real-time campus study room, classroom, and computer lab availability.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

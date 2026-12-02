@@ -1,8 +1,8 @@
-# CampusSpace
+# AshesiSpace
 
 **Find your space. Focus on your work.**
 
-CampusSpace is a full-stack university room availability web application that helps students quickly discover available study rooms, classrooms, and computer laboratories with transparent verification timestamps, safe capacity-enforced check-ins, status reporting, reservations, and a complete administrator console.
+AshesiSpace is a full-stack university room availability web application that helps students quickly discover available study rooms, classrooms, and computer laboratories with transparent verification timestamps, safe capacity-enforced check-ins, status reporting, reservations, and a complete administrator console.
 
 ---
 
@@ -60,10 +60,10 @@ cp .env.example .env
 Optional local-development variables in `.env`:
 
 - `PORT=3000`
-- `DATABASE_PATH=./data/campusspace.db`
+- `DATABASE_PATH=./data/ashesispace.db`
 - `JWT_SECRET=` (recommended 32+ random characters; an ephemeral secret is generated in-memory if omitted)
 - `SEED_DEMO_DATA=true`
-- `DEMO_ADMIN_PASSWORD=` (optional: if set before seeding, seeds `admin@campusspace.edu` with this password; otherwise complete the one-time **Setup Admin** flow in the Sign-In dialog)
+- `DEMO_ADMIN_PASSWORD=` (optional: if set before seeding, seeds `admin@ashesispace.edu` with this password; otherwise complete the one-time **Setup Admin** flow in the Sign-In dialog)
 - `DEMO_STUDENT_PASSWORD=` (optional: sets password for seeded demo student accounts)
 
 ### 3. Seed Demo Data & Start Development Server
@@ -82,7 +82,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Administrator Access
 
 - **Option A (In-App First-Run Setup)**: If no administrator exists yet, click **Sign in → Setup Admin** (or open the **Admin** tab) to create the first administrator account with your chosen email and password. This setup endpoint locks automatically once an administrator exists.
-- **Option B (Pre-Seeded Local Dev Admin)**: Set `DEMO_ADMIN_PASSWORD` in `.env` before running `npm run seed` on a fresh database to create `admin@campusspace.edu` automatically.
+- **Option B (Pre-Seeded Local Dev Admin)**: Set `DEMO_ADMIN_PASSWORD` in `.env` before running `npm run seed` on a fresh database to create `admin@ashesispace.edu` automatically.
 
 ---
 
@@ -123,7 +123,7 @@ You can generate or download the clean project archive in two ways:
    ```bash
    npm run export-zip
    ```
-   This creates `campusspace-source.zip` in the project root excluding `node_modules`, `dist`, and local database files.
+   This creates `ashesispace-source.zip` in the project root excluding `node_modules`, `dist`, and local database files.
 
 ---
 
@@ -153,5 +153,5 @@ You can generate or download the clean project archive in two ways:
 ## Troubleshooting
 
 - **Port 3000 already in use**: Set `PORT=3001` in `.env` or stop the conflicting process.
-- **Reset demo database**: Delete `./data/campusspace.db*` and restart the server or run `npm run seed`.
+- **Reset demo database**: Delete `./data/ashesispace.db*` and restart the server or run `npm run seed`.
 - **`better-sqlite3` native build issue on local machine**: Ensure Node.js LTS (v20 or v22) is installed and run `npm rebuild better-sqlite3`.

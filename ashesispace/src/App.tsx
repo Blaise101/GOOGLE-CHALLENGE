@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 import {
   Download,
   LogOut,
@@ -8,43 +8,48 @@ import {
   Sun,
   User as UserIcon,
   X,
-} from 'lucide-react';
+} from "lucide-react";
 import type {
   Building,
   DashboardSummary,
   RoomStatus,
   RoomType,
   RoomView,
-} from '../shared/types';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { ToastProvider, useToast } from './context/ToastContext';
-import { api } from './lib/api';
-import { formatTimeOnly } from './lib/format';
-import { AuthModal } from './components/AuthModal';
-import { HomePage } from './pages/HomePage';
-import { DiscoverPage } from './pages/DiscoverPage';
-import { RoomDetailsPage } from './pages/RoomDetailsPage';
-import { ReservationsPage } from './pages/ReservationsPage';
-import { AdminPage } from './pages/AdminPage';
+} from "../shared/types";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider, useTheme } from "./context/ThemeContext";
+import { ToastProvider, useToast } from "./context/ToastContext";
+import { api } from "./lib/api";
+import { formatTimeOnly } from "./lib/format";
+import { AuthModal } from "./components/AuthModal";
+import { HomePage } from "./pages/HomePage";
+import { DiscoverPage } from "./pages/DiscoverPage";
+import { RoomDetailsPage } from "./pages/RoomDetailsPage";
+import { ReservationsPage } from "./pages/ReservationsPage";
+import { AdminPage } from "./pages/AdminPage";
 
 type Route =
-  | { page: 'home' }
-  | { page: 'discover'; search?: string; roomType?: RoomType | ''; status?: RoomStatus | '' }
-  | { page: 'room'; roomId: string }
-  | { page: 'reservations' }
-  | { page: 'admin' };
+  | { page: "home" }
+  | {
+      page: "discover";
+      search?: string;
+      roomType?: RoomType | "";
+      status?: RoomStatus | "";
+    }
+  | { page: "room"; roomId: string }
+  | { page: "reservations" }
+  | { page: "admin" };
 
 function parseHashRoute(): Route {
-  const hash = window.location.hash.replace(/^#/, '') || '/';
-  if (hash.startsWith('/rooms/')) {
-    const id = decodeURIComponent(hash.slice('/rooms/'.length));
-    if (id) return { page: 'room', roomId: id };
+  const hash = window.location.hash.replace(/^#/, "") || "/";
+  if (hash.startsWith("/rooms/")) {
+    const id = decodeURIComponent(hash.slice("/rooms/".length));
+    if (id) return { page: "room", roomId: id };
   }
-  if (hash === '/discover') return { page: 'discover' };
-  if (hash === '/reservations') return { page: 'reservations' };
-  if (hash === '/admin') return { page: 'admin' };
-  return { page: 'home' };
+  if (hash === "/discover") return { page: "discover" };
+  if (hash === "/reservations") return { page: "reservations" };
+  if (hash === "/admin") return { page: "admin" };
+  return { page: "home" };
 }
 
 function CampusSpaceShell() {
@@ -56,8 +61,8 @@ function CampusSpaceShell() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<
-    'login' | 'register' | 'claim-admin'
-  >('login');
+    "login" | "register" | "claim-admin"
+  >("login");
 
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [buildings, setBuildings] = useState<Building[]>([]);
@@ -70,24 +75,24 @@ function CampusSpaceShell() {
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHashRoute());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
   const navigate = useCallback((next: Route) => {
     setRoute(next);
     setMobileNavOpen(false);
-    let targetHash = '#/';
-    if (next.page === 'discover') targetHash = '#/discover';
-    else if (next.page === 'room')
+    let targetHash = "#/";
+    if (next.page === "discover") targetHash = "#/discover";
+    else if (next.page === "room")
       targetHash = `#/rooms/${encodeURIComponent(next.roomId)}`;
-    else if (next.page === 'reservations') targetHash = '#/reservations';
-    else if (next.page === 'admin') targetHash = '#/admin';
+    else if (next.page === "reservations") targetHash = "#/reservations";
+    else if (next.page === "admin") targetHash = "#/admin";
 
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const fetchSnapshot = useCallback(async (manual = false) => {
@@ -96,8 +101,8 @@ function CampusSpaceShell() {
       const [sumRes, bldRes, availRes, recentRes] = await Promise.all([
         api.getSummary(),
         api.getBuildings(),
-        api.getRooms({ status: 'AVAILABLE', sort: 'verified', pageSize: 12 }),
-        api.getRooms({ sort: 'verified', pageSize: 8 }),
+        api.getRooms({ status: "AVAILABLE", sort: "verified", pageSize: 12 }),
+        api.getRooms({ sort: "verified", pageSize: 8 }),
       ]);
       setSummary(sumRes);
       setBuildings(bldRes.items);
@@ -111,7 +116,7 @@ function CampusSpaceShell() {
       setSyncError(
         err instanceof Error
           ? err.message
-          : 'Unable to refresh live availability.',
+          : "Unable to refresh live availability.",
       );
     } finally {
       setLoading(false);
@@ -124,27 +129,27 @@ function CampusSpaceShell() {
     void fetchSnapshot(false);
 
     const intervalId = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === "visible") {
         void fetchSnapshot(false);
         setRefreshSignal((s) => s + 1);
       }
     }, 20_000);
 
     const onVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === "visible") {
         void fetchSnapshot(false);
         setRefreshSignal((s) => s + 1);
       }
     };
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [fetchSnapshot]);
 
-  const openAuth = (mode: 'login' | 'register' | 'claim-admin' = 'login') => {
+  const openAuth = (mode: "login" | "register" | "claim-admin" = "login") => {
     setAuthModalMode(mode);
     setAuthModalOpen(true);
   };
@@ -164,11 +169,11 @@ function CampusSpaceShell() {
             href="#/"
             onClick={(e) => {
               e.preventDefault();
-              navigate({ page: 'home' });
+              navigate({ page: "home" });
             }}
             className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0 font-display"
           >
-            CampusSpace
+            AshesiSpace
           </a>
 
           {/* Zone 2: Concise single-line Nav Links */}
@@ -180,12 +185,12 @@ function CampusSpaceShell() {
               href="#/"
               onClick={(e) => {
                 e.preventDefault();
-                navigate({ page: 'home' });
+                navigate({ page: "home" });
               }}
               className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-100 ${
-                route.page === 'home'
-                  ? 'text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8'
-                  : ''
+                route.page === "home"
+                  ? "text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8"
+                  : ""
               }`}
             >
               Overview
@@ -194,12 +199,12 @@ function CampusSpaceShell() {
               href="#/discover"
               onClick={(e) => {
                 e.preventDefault();
-                navigate({ page: 'discover' });
+                navigate({ page: "discover" });
               }}
               className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-100 ${
-                route.page === 'discover' || route.page === 'room'
-                  ? 'text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8'
-                  : ''
+                route.page === "discover" || route.page === "room"
+                  ? "text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8"
+                  : ""
               }`}
             >
               Rooms
@@ -208,12 +213,12 @@ function CampusSpaceShell() {
               href="#/reservations"
               onClick={(e) => {
                 e.preventDefault();
-                navigate({ page: 'reservations' });
+                navigate({ page: "reservations" });
               }}
               className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-100 ${
-                route.page === 'reservations'
-                  ? 'text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8'
-                  : ''
+                route.page === "reservations"
+                  ? "text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8"
+                  : ""
               }`}
             >
               Reservations
@@ -222,12 +227,12 @@ function CampusSpaceShell() {
               href="#/admin"
               onClick={(e) => {
                 e.preventDefault();
-                navigate({ page: 'admin' });
+                navigate({ page: "admin" });
               }}
               className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-slate-900 dark:hover:text-slate-100 ${
-                route.page === 'admin'
-                  ? 'text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8'
-                  : ''
+                route.page === "admin"
+                  ? "text-slate-900 dark:text-slate-100 underline decoration-emerald-600 decoration-2 underline-offset-8"
+                  : ""
               }`}
             >
               Admin
@@ -241,18 +246,24 @@ function CampusSpaceShell() {
                 type="button"
                 onClick={() => {
                   logout();
-                  showToast('Signed out', 'info');
+                  showToast("Signed out", "info");
                 }}
                 className="hidden md:inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors whitespace-nowrap shrink-0"
               >
-                <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <UserIcon
+                  className="h-3.5 w-3.5"
+                  aria-hidden="true"
+                />
                 <span className="max-w-[140px] truncate">{user.name}</span>
-                <LogOut className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <LogOut
+                  className="h-3.5 w-3.5 text-slate-400"
+                  aria-hidden="true"
+                />
               </button>
             ) : (
               <button
                 type="button"
-                onClick={() => openAuth('login')}
+                onClick={() => openAuth("login")}
                 className="hidden md:inline-flex items-center rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
               >
                 Sign in
@@ -280,10 +291,10 @@ function CampusSpaceShell() {
           <div className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-4 space-y-2">
             {(
               [
-                ['Overview', { page: 'home' }],
-                ['Rooms', { page: 'discover' }],
-                ['Reservations', { page: 'reservations' }],
-                ['Admin', { page: 'admin' }],
+                ["Overview", { page: "home" }],
+                ["Rooms", { page: "discover" }],
+                ["Reservations", { page: "reservations" }],
+                ["Admin", { page: "admin" }],
               ] as Array<[string, Route]>
             ).map(([label, target]) => (
               <button
@@ -302,7 +313,7 @@ function CampusSpaceShell() {
                   onClick={() => {
                     logout();
                     setMobileNavOpen(false);
-                    showToast('Signed out', 'info');
+                    showToast("Signed out", "info");
                   }}
                   className="rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-medium"
                 >
@@ -313,7 +324,7 @@ function CampusSpaceShell() {
                   type="button"
                   onClick={() => {
                     setMobileNavOpen(false);
-                    openAuth('login');
+                    openAuth("login");
                   }}
                   className="rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2 text-xs font-semibold"
                 >
@@ -325,7 +336,7 @@ function CampusSpaceShell() {
                 onClick={toggleTheme}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-medium"
               >
-                {theme === 'dark' ? (
+                {theme === "dark" ? (
                   <>
                     <Sun className="h-3.5 w-3.5" />
                     <span>Light</span>
@@ -349,7 +360,7 @@ function CampusSpaceShell() {
             <span className="font-mono tabular-nums">
               {summary?.lastSyncedAt
                 ? `Last synced ${formatTimeOnly(summary.lastSyncedAt)}`
-                : 'Syncing availability...'}
+                : "Syncing availability..."}
             </span>
             <button
               type="button"
@@ -358,7 +369,7 @@ function CampusSpaceShell() {
               className="inline-flex items-center gap-1 font-medium text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 disabled:opacity-50"
             >
               <RefreshCw
-                className={`h-3 w-3 ${syncing ? 'animate-spin' : ''}`}
+                className={`h-3 w-3 ${syncing ? "animate-spin" : ""}`}
                 aria-hidden="true"
               />
               <span>Refresh</span>
@@ -372,14 +383,20 @@ function CampusSpaceShell() {
               aria-label="Toggle color theme"
               className="inline-flex items-center gap-1.5 font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100"
             >
-              {theme === 'dark' ? (
+              {theme === "dark" ? (
                 <>
-                  <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Sun
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  />
                   <span>Light mode</span>
                 </>
               ) : (
                 <>
-                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Moon
+                    className="h-3.5 w-3.5"
+                    aria-hidden="true"
+                  />
                   <span>Dark mode</span>
                 </>
               )}
@@ -390,7 +407,7 @@ function CampusSpaceShell() {
 
       {/* Main Content */}
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 py-8">
-        {route.page === 'home' && (
+        {route.page === "home" && (
           <HomePage
             summary={summary}
             availableRooms={availableRooms}
@@ -400,51 +417,51 @@ function CampusSpaceShell() {
             onRetry={() => void fetchSnapshot(true)}
             onNavigateDiscover={(opts) =>
               navigate({
-                page: 'discover',
+                page: "discover",
                 search: opts?.search,
                 roomType: opts?.roomType,
               })
             }
-            onSelectRoom={(roomId) => navigate({ page: 'room', roomId })}
+            onSelectRoom={(roomId) => navigate({ page: "room", roomId })}
             onDataMutated={handleDataMutated}
           />
         )}
 
-        {route.page === 'discover' && (
+        {route.page === "discover" && (
           <DiscoverPage
             buildings={buildings}
             initialSearch={route.search}
             initialRoomType={route.roomType}
             initialStatus={route.status}
             refreshSignal={refreshSignal}
-            onSelectRoom={(roomId) => navigate({ page: 'room', roomId })}
+            onSelectRoom={(roomId) => navigate({ page: "room", roomId })}
           />
         )}
 
-        {route.page === 'room' && (
+        {route.page === "room" && (
           <RoomDetailsPage
             roomId={route.roomId}
             refreshSignal={refreshSignal}
-            onBack={() => navigate({ page: 'discover' })}
-            onOpenAuth={() => openAuth('login')}
+            onBack={() => navigate({ page: "discover" })}
+            onOpenAuth={() => openAuth("login")}
             onDataMutated={handleDataMutated}
           />
         )}
 
-        {route.page === 'reservations' && (
+        {route.page === "reservations" && (
           <ReservationsPage
             refreshSignal={refreshSignal}
-            onOpenAuth={() => openAuth('login')}
-            onSelectRoom={(roomId) => navigate({ page: 'room', roomId })}
+            onOpenAuth={() => openAuth("login")}
+            onSelectRoom={(roomId) => navigate({ page: "room", roomId })}
             onDataMutated={handleDataMutated}
           />
         )}
 
-        {route.page === 'admin' && (
+        {route.page === "admin" && (
           <AdminPage
             refreshSignal={refreshSignal}
-            onOpenAuth={(mode) => openAuth(mode || 'login')}
-            onSelectRoom={(roomId) => navigate({ page: 'room', roomId })}
+            onOpenAuth={(mode) => openAuth(mode || "login")}
+            onSelectRoom={(roomId) => navigate({ page: "room", roomId })}
             onDataMutated={handleDataMutated}
           />
         )}
@@ -453,16 +470,17 @@ function CampusSpaceShell() {
       {/* Clean Minimal Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <div>
-            CampusSpace · Find your space. Focus on your work.
-          </div>
+          <div>AshesiSpace · Find your space. Focus on your work.</div>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="/api/export-zip"
-              download="campusspace-source.zip"
+              download="ashesispace-source.zip"
               className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              <Download
+                className="h-3.5 w-3.5"
+                aria-hidden="true"
+              />
               <span>Download source ZIP</span>
             </a>
           </div>

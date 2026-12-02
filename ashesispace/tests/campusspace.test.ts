@@ -1,20 +1,20 @@
-import crypto from 'node:crypto';
-import express from 'express';
-import request from 'supertest';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { createDatabase, type AppDatabase } from '../server/db.ts';
-import { hashPassword, signToken } from '../server/auth.ts';
+import crypto from "node:crypto";
+import express from "express";
+import request from "supertest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { createDatabase, type AppDatabase } from "../server/db.ts";
+import { hashPassword, signToken } from "../server/auth.ts";
 import {
   evaluateRoomAvailability,
   recalculateAllRooms,
-} from '../server/availability.ts';
-import { createApiRouter } from '../server/routes.ts';
+} from "../server/availability.ts";
+import { createApiRouter } from "../server/routes.ts";
 import {
   checkInToRoom,
   checkOutFromRoom,
   createReservation,
   ServiceError,
-} from '../server/services.ts';
+} from "../server/services.ts";
 
 function setupTestFixture(): {
   db: AppDatabase;
@@ -30,13 +30,13 @@ function setupTestFixture(): {
   roomSmallId: string;
   roomUnknownId: string;
 } {
-  process.env.NODE_ENV = 'test';
-  const db = createDatabase(':memory:');
+  process.env.NODE_ENV = "test";
+  const db = createDatabase(":memory:");
   const nowIso = new Date().toISOString();
 
-  const adminId = 'u-admin';
-  const student1Id = 'u-student-1';
-  const student2Id = 'u-student-2';
+  const adminId = "u-admin";
+  const student1Id = "u-student-1";
+  const student2Id = "u-student-2";
 
   const insertUser = db.prepare(
     `INSERT INTO users (id, name, email, password_hash, role, student_id, is_active, created_at, updated_at)
@@ -44,39 +44,39 @@ function setupTestFixture(): {
   );
   insertUser.run(
     adminId,
-    'Admin User',
-    'admin@test.edu',
-    hashPassword('AdminPass123!'),
-    'ADMIN',
+    "Admin User",
+    "admin@test.edu",
+    hashPassword("AdminPass123!"),
+    "ADMIN",
     null,
     nowIso,
     nowIso,
   );
   insertUser.run(
     student1Id,
-    'Student One',
-    's1@test.edu',
-    hashPassword('StudentPass123!'),
-    'STUDENT',
-    'S-001',
+    "Student One",
+    "s1@test.edu",
+    hashPassword("StudentPass123!"),
+    "STUDENT",
+    "S-001",
     nowIso,
     nowIso,
   );
   insertUser.run(
     student2Id,
-    'Student Two',
-    's2@test.edu',
-    hashPassword('StudentPass123!'),
-    'STUDENT',
-    'S-002',
+    "Student Two",
+    "s2@test.edu",
+    hashPassword("StudentPass123!"),
+    "STUDENT",
+    "S-002",
     nowIso,
     nowIso,
   );
 
-  const buildingId = 'b-main';
-  const floorId = 'f-1';
-  const roomSmallId = 'r-small';
-  const roomUnknownId = 'r-unknown';
+  const buildingId = "b-main";
+  const floorId = "f-1";
+  const roomSmallId = "r-small";
+  const roomUnknownId = "r-unknown";
 
   db.prepare(
     `INSERT INTO buildings (id, name, code, description, location_note, walking_minutes_from_center, is_active, created_at, updated_at)
@@ -102,7 +102,7 @@ function setupTestFixture(): {
 
   const app = express();
   app.use(express.json());
-  app.use('/api', createApiRouter(db));
+  app.use("/api", createApiRouter(db));
 
   return {
     db,
@@ -110,9 +110,9 @@ function setupTestFixture(): {
     adminId,
     student1Id,
     student2Id,
-    adminToken: signToken(adminId, 'ADMIN'),
-    student1Token: signToken(student1Id, 'STUDENT'),
-    student2Token: signToken(student2Id, 'STUDENT'),
+    adminToken: signToken(adminId, "ADMIN"),
+    student1Token: signToken(student1Id, "STUDENT"),
+    student2Token: signToken(student2Id, "STUDENT"),
     buildingId,
     floorId,
     roomSmallId,
@@ -120,41 +120,37 @@ function setupTestFixture(): {
   };
 }
 
-describe('CampusSpace Core Availability & Security Suite', () => {
+describe("AshesiSpace Core Availability & Security Suite", () => {
   let fx: ReturnType<typeof setupTestFixture>;
 
   beforeEach(() => {
     fx = setupTestFixture();
   });
 
-  it('never marks an unverified room as AVAILABLE just because check-ins are zero', () => {
+  it("never marks an unverified room as AVAILABLE just because check-ins are zero", () => {
     recalculateAllRooms(fx.db);
     const evalRes = evaluateRoomAvailability(fx.db, fx.roomUnknownId);
-    expect(evalRes?.status).toBe('UNKNOWN');
+    expect(evalRes?.status).toBe("UNKNOWN");
     expect(evalRes?.isStale).toBe(true);
   });
 
-  it('automatically transitions AVAILABLE rooms to UNKNOWN when verification expires', () => {
+  it("automatically transitions AVAILABLE rooms to UNKNOWN when verification expires", () => {
     const futureTime = new Date(Date.now() + 120 * 60_000); // > 90m default expiration
     recalculateAllRooms(fx.db, futureTime);
-    const evalRes = evaluateRoomAvailability(
-      fx.db,
-      fx.roomSmallId,
-      futureTime,
-    );
-    expect(evalRes?.status).toBe('UNKNOWN');
-    expect(evalRes?.reliability).toBe('STALE');
+    const evalRes = evaluateRoomAvailability(fx.db, fx.roomSmallId, futureTime);
+    expect(evalRes?.status).toBe("UNKNOWN");
+    expect(evalRes?.reliability).toBe("STALE");
   });
 
-  it('allows student check-in, prevents duplicate active check-in, and enforces capacity', () => {
+  it("allows student check-in, prevents duplicate active check-in, and enforces capacity", () => {
     const checkIn = checkInToRoom(fx.db, {
       roomId: fx.roomSmallId,
       userId: fx.student1Id,
     });
-    expect(checkIn.status).toBe('ACTIVE');
+    expect(checkIn.status).toBe("ACTIVE");
 
     const evalAfter = evaluateRoomAvailability(fx.db, fx.roomSmallId);
-    expect(evalAfter?.status).toBe('OCCUPIED');
+    expect(evalAfter?.status).toBe("OCCUPIED");
     expect(evalAfter?.activeCheckInCount).toBe(1);
 
     // Duplicate check-in by same student in another room must fail with 409
@@ -174,7 +170,7 @@ describe('CampusSpace Core Availability & Security Suite', () => {
     ).toThrowError(/full capacity/i);
   });
 
-  it('prevents checking out another student check-in and marks room AVAILABLE on owner checkout', () => {
+  it("prevents checking out another student check-in and marks room AVAILABLE on owner checkout", () => {
     const checkIn = checkInToRoom(fx.db, {
       roomId: fx.roomSmallId,
       userId: fx.student1Id,
@@ -184,23 +180,23 @@ describe('CampusSpace Core Availability & Security Suite', () => {
       checkOutFromRoom(fx.db, {
         checkInId: checkIn.id,
         actorUserId: fx.student2Id,
-        actorRole: 'STUDENT',
+        actorRole: "STUDENT",
       }),
     ).toThrowError(/only check out from your own/i);
 
     const completed = checkOutFromRoom(fx.db, {
       checkInId: checkIn.id,
       actorUserId: fx.student1Id,
-      actorRole: 'STUDENT',
+      actorRole: "STUDENT",
     });
-    expect(completed.status).toBe('COMPLETED');
+    expect(completed.status).toBe("COMPLETED");
 
     const evalAfter = evaluateRoomAvailability(fx.db, fx.roomSmallId);
-    expect(evalAfter?.status).toBe('AVAILABLE');
+    expect(evalAfter?.status).toBe("AVAILABLE");
     expect(evalAfter?.activeCheckInCount).toBe(0);
   });
 
-  it('detects reservation overlaps, marks active reservation RESERVED, and blocks regular check-in', () => {
+  it("detects reservation overlaps, marks active reservation RESERVED, and blocks regular check-in", () => {
     const now = new Date();
     const start = new Date(now.getTime() - 10 * 60_000).toISOString();
     const end = new Date(now.getTime() + 50 * 60_000).toISOString();
@@ -208,21 +204,21 @@ describe('CampusSpace Core Availability & Security Suite', () => {
     createReservation(fx.db, {
       roomId: fx.roomSmallId,
       userId: fx.student1Id,
-      title: 'Team Critique',
+      title: "Team Critique",
       startTime: start,
       endTime: end,
       now,
     });
 
     const evalRes = evaluateRoomAvailability(fx.db, fx.roomSmallId, now);
-    expect(evalRes?.status).toBe('RESERVED');
+    expect(evalRes?.status).toBe("RESERVED");
 
     // Overlapping reservation must throw 409 conflict
     expect(() =>
       createReservation(fx.db, {
         roomId: fx.roomSmallId,
         userId: fx.student2Id,
-        title: 'Conflicting Meeting',
+        title: "Conflicting Meeting",
         startTime: new Date(now.getTime() + 10 * 60_000).toISOString(),
         endTime: new Date(now.getTime() + 70 * 60_000).toISOString(),
         now,
@@ -239,85 +235,85 @@ describe('CampusSpace Core Availability & Security Suite', () => {
     ).toThrowError(/active reservation/i);
   });
 
-  it('prevents a single anonymous report from overriding confirmed status, while allowing corroborated reports', async () => {
+  it("prevents a single anonymous report from overriding confirmed status, while allowing corroborated reports", async () => {
     // roomSmallId is confirmed AVAILABLE by Admin. 1 anonymous OCCUPIED report must NOT override it!
     const r1 = await request(fx.app)
       .post(`/api/rooms/${fx.roomSmallId}/reports`)
-      .set('x-forwarded-for', '10.0.0.1')
-      .send({ reportedStatus: 'OCCUPIED', comment: 'Looks busy' });
+      .set("x-forwarded-for", "10.0.0.1")
+      .send({ reportedStatus: "OCCUPIED", comment: "Looks busy" });
 
     expect(r1.status).toBe(201);
     expect(r1.body.consensusApplied).toBe(false);
-    expect(r1.body.room.computedStatus).toBe('AVAILABLE');
+    expect(r1.body.room.computedStatus).toBe("AVAILABLE");
 
     // Second distinct reporter corroborating OCCUPIED reaches trust threshold (2)
     const r2 = await request(fx.app)
       .post(`/api/rooms/${fx.roomSmallId}/reports`)
-      .set('x-forwarded-for', '10.0.0.2')
-      .send({ reportedStatus: 'OCCUPIED', comment: 'Confirmed full' });
+      .set("x-forwarded-for", "10.0.0.2")
+      .send({ reportedStatus: "OCCUPIED", comment: "Confirmed full" });
 
     expect(r2.status).toBe(201);
     expect(r2.body.consensusApplied).toBe(true);
-    expect(r2.body.room.computedStatus).toBe('OCCUPIED');
+    expect(r2.body.room.computedStatus).toBe("OCCUPIED");
   });
 
-  it('enforces authorization and allows admins to manage rooms and settings', async () => {
+  it("enforces authorization and allows admins to manage rooms and settings", async () => {
     // Student blocked from admin routes
     const denied = await request(fx.app)
-      .post('/api/admin/rooms')
-      .set('Authorization', `Bearer ${fx.student1Token}`)
+      .post("/api/admin/rooms")
+      .set("Authorization", `Bearer ${fx.student1Token}`)
       .send({
         floorId: fx.floorId,
-        name: 'Unauthorized Room',
-        roomNumber: '999',
-        roomType: 'STUDY_ROOM',
+        name: "Unauthorized Room",
+        roomNumber: "999",
+        roomType: "STUDY_ROOM",
         capacity: 4,
       });
     expect(denied.status).toBe(403);
 
     // Admin creates a new room
     const created = await request(fx.app)
-      .post('/api/admin/rooms')
-      .set('Authorization', `Bearer ${fx.adminToken}`)
+      .post("/api/admin/rooms")
+      .set("Authorization", `Bearer ${fx.adminToken}`)
       .send({
         floorId: fx.floorId,
-        name: 'MH Computer Lab 105',
-        roomNumber: '105',
-        roomType: 'COMPUTER_LAB',
+        name: "MH Computer Lab 105",
+        roomNumber: "105",
+        roomType: "COMPUTER_LAB",
         capacity: 24,
-        facilities: ['Desktop Computers', 'Projector'],
-        initialStatus: 'AVAILABLE',
+        facilities: ["Desktop Computers", "Projector"],
+        initialStatus: "AVAILABLE",
       });
     expect(created.status).toBe(201);
-    expect(created.body.room.computedStatus).toBe('AVAILABLE');
+    expect(created.body.room.computedStatus).toBe("AVAILABLE");
 
     // Admin updates room status to UNAVAILABLE
     const override = await request(fx.app)
       .post(`/api/admin/rooms/${created.body.room.id}/status`)
-      .set('Authorization', `Bearer ${fx.adminToken}`)
-      .send({ status: 'UNAVAILABLE', note: 'Projector maintenance' });
+      .set("Authorization", `Bearer ${fx.adminToken}`)
+      .send({ status: "UNAVAILABLE", note: "Projector maintenance" });
     expect(override.status).toBe(200);
-    expect(override.body.room.computedStatus).toBe('UNAVAILABLE');
+    expect(override.body.room.computedStatus).toBe("UNAVAILABLE");
 
     // Check-in to UNAVAILABLE room must be rejected
     const blockedCheckIn = await request(fx.app)
       .post(`/api/rooms/${created.body.room.id}/check-in`)
-      .set('Authorization', `Bearer ${fx.student1Token}`)
+      .set("Authorization", `Bearer ${fx.student1Token}`)
       .send({});
     expect(blockedCheckIn.status).toBe(409);
 
     // Prevent claim-admin once an admin already exists
     const claimBlocked = await request(fx.app)
-      .post('/api/auth/claim-admin')
+      .post("/api/auth/claim-admin")
       .send({
-        name: 'Attacker',
+        name: "Attacker",
         email: `evil-${crypto.randomUUID()}@test.edu`,
-        password: 'Password123!',
+        password: "Password123!",
       });
     expect(claimBlocked.status).toBe(403);
   });
 
-  it('automatically expires stale check-ins and supports student registration & ZIP export', async () => {
+  it("automatically expires stale check-ins and supports student registration & ZIP export", async () => {
     const start = new Date();
     checkInToRoom(fx.db, {
       roomId: fx.roomSmallId,
@@ -331,29 +327,29 @@ describe('CampusSpace Core Availability & Security Suite', () => {
     recalculateAllRooms(fx.db, later);
     const expiredEval = evaluateRoomAvailability(fx.db, fx.roomSmallId, later);
     expect(expiredEval?.activeCheckInCount).toBe(0);
-    expect(expiredEval?.status).toBe('UNKNOWN');
+    expect(expiredEval?.status).toBe("UNKNOWN");
 
     // Register & login flow
-    const reg = await request(fx.app).post('/api/auth/register').send({
-      name: 'New Student',
-      email: 'new.student@test.edu',
-      password: 'Password123!',
-      studentId: 'AS-2027-0011',
+    const reg = await request(fx.app).post("/api/auth/register").send({
+      name: "New Student",
+      email: "new.student@test.edu",
+      password: "Password123!",
+      studentId: "AS-2027-0011",
     });
     expect(reg.status).toBe(201);
-    expect(reg.body.user.role).toBe('STUDENT');
+    expect(reg.body.user.role).toBe("STUDENT");
     expect(reg.body.token).toBeTruthy();
 
-    const login = await request(fx.app).post('/api/auth/login').send({
-      email: 'new.student@test.edu',
-      password: 'Password123!',
+    const login = await request(fx.app).post("/api/auth/login").send({
+      email: "new.student@test.edu",
+      password: "Password123!",
     });
     expect(login.status).toBe(200);
-    expect(login.body.user.email).toBe('new.student@test.edu');
+    expect(login.body.user.email).toBe("new.student@test.edu");
 
     // ZIP archive endpoint streams valid zip bytes
-    const zipRes = await request(fx.app).get('/api/export-zip');
+    const zipRes = await request(fx.app).get("/api/export-zip");
     expect(zipRes.status).toBe(200);
-    expect(zipRes.headers['content-type']).toContain('application/zip');
+    expect(zipRes.headers["content-type"]).toContain("application/zip");
   });
 });

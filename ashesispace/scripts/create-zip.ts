@@ -3,7 +3,7 @@ import path from 'node:path';
 import { ZipArchive } from 'archiver';
 
 export async function createProjectZip(
-  outputPath = path.resolve(process.cwd(), 'campusspace-source.zip'),
+  outputPath = path.resolve(process.cwd(), 'ashesispace-source.zip'),
 ): Promise<string> {
   const rootDir = process.cwd();
   const excluded = new Set([

@@ -262,7 +262,7 @@ export function RoomDetailsPage({
                 Availability information is outdated or unverified
               </div>
               <p className="mt-0.5 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                {room.reliabilityMessage}. CampusSpace never assumes a room is
+                {room.reliabilityMessage}. AshesiSpace never assumes a room is
                 free without recent verification. Check in when you arrive or
                 submit a quick status report.
               </p>

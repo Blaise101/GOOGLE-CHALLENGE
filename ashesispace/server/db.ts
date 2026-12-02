@@ -1,6 +1,6 @@
-import Database from 'better-sqlite3';
-import fs from 'node:fs';
-import path from 'node:path';
+import Database from "better-sqlite3";
+import fs from "node:fs";
+import path from "node:path";
 
 export type AppDatabase = Database.Database;
 
@@ -10,9 +10,9 @@ export function createDatabase(dbPath?: string): AppDatabase {
   const targetPath =
     dbPath ||
     process.env.DATABASE_PATH ||
-    path.resolve(process.cwd(), 'data', 'campusspace.db');
+    path.resolve(process.cwd(), "data", "ashesispace.db");
 
-  if (targetPath !== ':memory:') {
+  if (targetPath !== ":memory:") {
     const dir = path.dirname(targetPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
@@ -20,9 +20,9 @@ export function createDatabase(dbPath?: string): AppDatabase {
   }
 
   const db = new Database(targetPath);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  db.pragma('busy_timeout = 5000');
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  db.pragma("busy_timeout = 5000");
 
   runMigrations(db);
   return db;
@@ -160,10 +160,10 @@ export function runMigrations(db: AppDatabase): void {
 
   const now = new Date().toISOString();
   const defaults: Array<[string, string]> = [
-    ['default_checkin_duration_minutes', '120'],
-    ['verification_expiration_minutes', '90'],
-    ['report_trust_threshold', '2'],
-    ['report_expiration_minutes', '45'],
+    ["default_checkin_duration_minutes", "120"],
+    ["verification_expiration_minutes", "90"],
+    ["report_trust_threshold", "2"],
+    ["report_expiration_minutes", "45"],
   ];
 
   const insertSetting = db.prepare(

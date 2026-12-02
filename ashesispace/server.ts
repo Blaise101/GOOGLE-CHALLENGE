@@ -37,11 +37,11 @@ async function startServer(): Promise<void> {
 
   const port = Number.parseInt(process.env.PORT || '3000', 10) || 3000;
   app.listen(port, '0.0.0.0', () => {
-    console.log(`CampusSpace server listening on http://localhost:${port}`);
+    console.log(`AshesiSpace server listening on http://localhost:${port}`);
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start CampusSpace server:', err);
+  console.error('Failed to start AshesiSpace server:', err);
   process.exit(1);
 });
